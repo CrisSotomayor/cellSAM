@@ -163,9 +163,9 @@ def segment_cellular_image(
         model, img = model.to(device), img.to(device)
 
     preds = model.predict(img, boxes_per_heatmap=bounding_boxes)
-    if preds is None:
+    if all(p is None for p in preds):
         warn("No cells detected in the image.")
-        return np.zeros(img.shape[1:], dtype=np.int32), None, None
+        return np.zeros(img.shape[2:], dtype=np.int32), None, None
 
     segmentation_predictions, _, x, bounding_boxes = preds
 

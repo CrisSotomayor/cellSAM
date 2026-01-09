@@ -28,10 +28,13 @@ def segment_chunk(chunk, model=None, **kwargs):
         chunk (np.array): Image data to segment.
         gpu_id (int): Identifier for the GPU to use.
     """
+    if np.nanmax(chunk) <= 0:
+        return np.zeros(chunk.shape[:-1], dtype=np.int64), 0
     try:
         mask = segment_cellular_image(chunk, model, **kwargs)[0]
     except Exception as e:
-        logging.error(f"Error segmenting chunk: {e}")
+        logging.exception("Error segmenting chunk")
+        raise
         mask = np.zeros(chunk.shape[:-1], dtype=np.int64)
     return mask.astype(np.int32), mask.max()
 
